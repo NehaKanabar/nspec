@@ -1,0 +1,58 @@
+# -------------------------------------
+# 1. Import Required Libraries
+# -------------------------------------
+import pandas as pd
+from sklearn.preprocessing import StandardScaler, LabelEncoder
+from sklearn.decomposition import PCA
+import matplotlib.pyplot as plt
+
+# -------------------------------------
+# 2. Load Dataset
+# -------------------------------------
+data = pd.read_csv("dataset.csv")
+
+# -------------------------------------
+# 3. Handle Missing Values
+# -------------------------------------
+data = data.dropna()
+
+# -------------------------------------
+# 4. Encode Categorical Columns
+# -------------------------------------
+label_enc = LabelEncoder()
+
+for col in data.columns:
+    if data[col].dtype == 'object':
+        data[col] = label_enc.fit_transform(data[col])
+
+# -------------------------------------
+# 5. Separate Features (X)
+# -------------------------------------
+X = data.drop("target", axis=1)   # remove target if present in dataset
+
+# -------------------------------------
+# 6. Standardize Features
+# -------------------------------------
+scaler = StandardScaler()
+X_scaled = scaler.fit_transform(X)
+
+# -------------------------------------
+# 7. Apply PCA
+# -------------------------------------
+pca = PCA(n_components=2)   # reduce to 2 components for visualization
+X_pca = pca.fit_transform(X_scaled)
+
+# -------------------------------------
+# 8. Explained Variance
+# -------------------------------------
+print("Explained Variance Ratio:", pca.explained_variance_ratio_)
+print("Total Variance Captured:", sum(pca.explained_variance_ratio_))
+
+# -------------------------------------
+# 9. 2D PCA Scatter Plot
+# -------------------------------------
+plt.scatter(X_pca[:, 0], X_pca[:, 1])
+plt.xlabel("Principal Component 1")
+plt.ylabel("Principal Component 2")
+plt.title("PCA Scatter Plot")
+plt.show()
